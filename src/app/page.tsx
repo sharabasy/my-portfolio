@@ -1,30 +1,43 @@
+"use client";
+import { useEffect } from "react";
+import { useApp } from "@/context/AppProvider";
+import Preloader from "@/components/Preloader";
+import Background from "@/components/Background";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import Stats from "@/components/Stats";
+import Marquee from "@/components/Marquee";
 import About from "@/components/About";
-import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
+import Skills from "@/components/Skills";
 import Experience from "@/components/Experience";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
-import Preloader from "@/components/Preloader";
-import Stats from "@/components/Stats";
-import Marquee from "@/components/Marquee";
-import Background from "@/components/Background";
 
 export default function Home() {
+  const { loaded } = useApp();
+
+  useEffect(() => {
+    if (!loaded) return;
+    const hash = window.location.hash;
+    if (hash) {
+      document
+        .querySelector(hash)
+        ?.scrollIntoView({ behavior: "instant" as ScrollBehavior });
+    }
+  }, [loaded]);
+
   return (
     <main>
-      <Background />
       <Preloader />
+      <Background />
       <Navbar />
       <Hero />
       <Reveal>
         <Stats />
       </Reveal>
-      <Reveal>
-        <Marquee />
-      </Reveal>
+      <Marquee />
       <Reveal from="left">
         <About />
       </Reveal>
