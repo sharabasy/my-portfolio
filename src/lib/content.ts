@@ -4,7 +4,7 @@ export const profile = {
   name: { en: "Abdelrahman El Sharabasy", ar: "عبدالرحمن الشرباصي" },
   role: {
     en: "Frontend Engineer — React.js, Next.js & TypeScript",
-    ar: "مهندس ,اجهات أمامية — React.js, Next.js &TypeScript",
+    ar: "مهندس واجهات أمامية — React.js, Next.js &TypeScript",
   },
   location: {
     en: "Riyadh, Saudi Arabia · Cairo, Egypt",

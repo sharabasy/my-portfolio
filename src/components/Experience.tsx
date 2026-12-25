@@ -108,7 +108,7 @@ export default function Experience() {
               {item.points[lang].map((point) => (
                 <li key={point} className="flex gap-2.5">
                   <span aria-hidden className="text-[var(--accent)]">
-                    ▸
+                    {lang === "ar" ? "◂" : "▸"}
                   </span>
                   <span>
                     <BidiText text={point} />
