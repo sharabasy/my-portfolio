@@ -45,6 +45,9 @@ const LINKS = [
  * theme and a hamburger; the hamburger opens a glass dropdown panel
  * under the bar with the six section links stacked. Desktop is the
  * original pill, unchanged.
+ *
+ * Logo: fixed at the top start corner (mirrors in RTL), level with
+ * the pill but outside it, light/dark SVG variants, click goes home.
  */
 export default function Navbar() {
   const { lang, setLang, theme, toggleTheme, loaded } = useApp();
@@ -341,6 +344,46 @@ export default function Navbar() {
         className="fixed inset-x-0 top-0 z-[200] h-[3px] origin-left bg-gradient-to-r from-[#2563eb] to-[#60a5fa] shadow-[0_0_14px_#2563eb] rtl:origin-right"
         style={{ scaleX: progress }}
       />
+
+      {/* Logo — top start corner, level with the pill, outside it.
+          Logical `start` so it mirrors to the right in Arabic/RTL.
+          The wrapper height matches the pill (50px mobile / 52px sm+)
+          so the logo centers on the same line. Width is capped so a
+          wide wordmark can never slide under the centered pill:
+          20vw on mobile, 180px on desktop. Hidden between sm and xl:
+          there the centered pill is wide enough to reach the corner
+          (measured overlap at 768/1024px, clear from 1280px up), so
+          the logo shows on mobile and large desktop only. */}
+      <motion.a
+        href="#home"
+        onClick={() => handleNavClick("home")}
+        data-cursor-grow
+        aria-label={lang === "ar" ? "الرئيسية" : "Home"}
+        initial={{ opacity: 0, y: -28 }}
+        animate={loaded ? { opacity: 1, y: 0 } : { opacity: 0, y: -28 }}
+        transition={{
+          duration: 0.8,
+          delay: loaded ? 0.15 : 0,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        style={{ pointerEvents: loaded ? "auto" : "none" }}
+        className="fixed start-[6vw] top-3 z-[150] flex h-[50px] items-center transition duration-300 hover:scale-[1.03] hover:opacity-90 sm:top-[18px] sm:hidden sm:h-[52px] xl:flex"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/sharabasy-light.png"
+          alt="Sharabasy"
+          draggable={false}
+          className="h-8 w-auto max-w-[20vw] select-none object-contain sm:h-10 sm:max-w-[180px] dark:hidden"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/sharabasy-dark.png"
+          alt="Sharabasy"
+          draggable={false}
+          className="hidden h-8 w-auto max-w-[20vw] select-none object-contain sm:h-10 sm:max-w-[180px] dark:block"
+        />
+      </motion.a>
 
       <motion.header
         ref={headerRef}
