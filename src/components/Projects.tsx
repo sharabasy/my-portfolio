@@ -1,118 +1,142 @@
 "use client";
+
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { useApp } from "@/context/AppProvider";
+import { motion } from "framer-motion";
 import { projects } from "@/lib/content";
-import type { MouseEvent, ReactNode } from "react";
+import { useApp } from "@/context/AppProvider";
+import SectionHeading from "@/components/SectionHeading";
 
-function TiltCard({ children }: { children: ReactNode }) {
-  const mx = useMotionValue(0.5);
-  const my = useMotionValue(0.5);
-  const rotateX = useSpring(useTransform(my, [0, 1], [7, -7]), {
-    stiffness: 200,
-    damping: 20,
-  });
-  const rotateY = useSpring(useTransform(mx, [0, 1], [-7, 7]), {
-    stiffness: 200,
-    damping: 20,
-  });
+type Project = (typeof projects.items)[number];
 
-  const onMove = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - rect.left) / rect.width);
-    my.set((e.clientY - rect.top) / rect.height);
-  };
-  const onLeave = () => {
-    mx.set(0.5);
-    my.set(0.5);
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+function TiltCard({ project, index }: { project: Project; index: number }) {
+  const { lang } = useApp();
+  const ref = useRef<HTMLElement>(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50 });
+  const [hover, setHover] = useState(false);
+
+  const onMove = (e: React.MouseEvent) => {
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect) return;
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * 9,
+      ry: (px - 0.5) * 11,
+      mx: px * 100,
+      my: py * 100,
+    });
   };
 
   return (
     <motion.div
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-      className="group overflow-hidden rounded-3xl border border-slate-200 bg-white/60 shadow-lg backdrop-blur transition-shadow hover:shadow-2xl hover:shadow-blue-600/20 dark:border-slate-800 dark:bg-slate-900/60"
+      initial={{ opacity: 0, y: 60 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: false, margin: "-60px" }}
+      transition={{ duration: 0.9, delay: index * 0.15, ease: EASE }}
     >
-      {children}
+      <article
+        ref={ref}
+        onMouseMove={onMove}
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => {
+          setHover(false);
+          setTilt({ rx: 0, ry: 0, mx: 50, my: 50 });
+        }}
+        className="group relative overflow-hidden rounded-[30px] border border-[#60a5fa]/25 bg-white/50 backdrop-blur transition-colors duration-300 hover:border-[#60a5fa] dark:bg-white/[0.045]"
+        style={{
+          transform: `perspective(950px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(${hover ? -5 : 0}px)`,
+          transformStyle: "preserve-3d",
+          transition: hover
+            ? "border-color 0.35s"
+            : "transform 0.6s cubic-bezier(0.22,1,0.36,1), border-color 0.35s",
+        }}
+      >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[2] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{
+            background: `radial-gradient(420px circle at ${tilt.mx}% ${tilt.my}%, rgba(96,165,250,0.2), transparent 65%)`,
+          }}
+        />
+
+        <div
+          className="relative aspect-video cursor-pointer overflow-hidden"
+          data-cursor="عرض"
+          onClick={() => window.open(project.liveUrl, "_blank")}
+        >
+          <Image
+            src={project.image}
+            alt={project.name[lang]}
+            fill
+            sizes="(max-width: 860px) 100vw, 50vw"
+            className="object-cover object-top transition duration-700 group-hover:scale-110"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
+        </div>
+
+        <div className="p-[30px]" style={{ transform: "translateZ(34px)" }}>
+          <h3 className="mb-3 text-2xl font-black text-slate-900 dark:text-white">
+            {project.name[lang]}
+          </h3>
+          <p className="leading-[1.8] text-slate-600 dark:text-[#9db2d8]">
+            {project.desc[lang]}
+          </p>
+
+          <div className="mb-6 mt-5 flex flex-wrap gap-2.5">
+            {project.tech.map((tech) => (
+              <span
+                key={tech}
+                className="rounded-full bg-[#2563eb]/15 px-3.5 py-1.5 text-[12.5px] font-extrabold text-[var(--accent)]"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full bg-gradient-to-br from-[#2563eb] to-[#60a5fa] px-6 py-3 text-sm font-extrabold text-white shadow-[0_12px_32px_-10px_#2563eb] transition duration-300 hover:-translate-y-0.5 hover:scale-[1.03]"
+            >
+              {lang === "ar" ? "شوفه حي" : "Live Demo"}
+            </a>
+            <a
+              href={project.codeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-[#60a5fa]/35 px-6 py-3 text-sm font-extrabold text-slate-800 transition duration-300 hover:-translate-y-0.5 hover:border-[#60a5fa] hover:text-[var(--accent)] dark:text-slate-100"
+            >
+              GitHub
+            </a>
+          </div>
+        </div>
+      </article>
     </motion.div>
   );
 }
 
 export default function Projects() {
   const { lang } = useApp();
+
   return (
     <section
       id="projects"
-      className="mx-auto max-w-6xl px-6 py-24"
-      style={{ perspective: 1200 }}
+      className="relative mx-auto max-w-[1400px] px-[6vw] py-[110px]"
     >
-      <h2 className="text-center text-4xl font-extrabold">
-        {lang === "ar" ? "مشاريعي" : "My Projects"}
-      </h2>
-      <div className="mt-12 grid gap-8 md:grid-cols-2">
+      <SectionHeading
+        word="MY WORK"
+        label={
+          projects.title?.[lang] ?? (lang === "ar" ? "مشاريعي" : "My Projects")
+        }
+      />
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(330px,1fr))] gap-[30px]">
         {projects.items.map((project, i) => (
-          <motion.div
-            key={project.name.en}
-            initial={{ opacity: 0, y: 60 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, margin: "-60px" }}
-            transition={{
-              duration: 0.7,
-              delay: i * 0.15,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-          >
-            <TiltCard>
-              <div
-                className="relative aspect-video overflow-hidden"
-                data-cursor="عرض"
-                onClick={() => window.open(project.liveUrl, "_blank")}
-              >
-                <Image
-                  src={project.image}
-                  alt={project.name[lang]}
-                  fill
-                  className="object-cover transition duration-700 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
-              </div>
-              <div className="p-6" style={{ transform: "translateZ(30px)" }}>
-                <h3 className="text-2xl font-bold">{project.name[lang]}</h3>
-                <p className="mt-2 text-slate-500 dark:text-slate-400">
-                  {project.desc[lang]}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {project.tech.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-full bg-blue-600/10 px-3 py-1 text-xs font-medium text-blue-600"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-                <div className="mt-6 flex gap-3">
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-full bg-blue-600 px-5 py-2.5 font-medium text-white shadow-lg shadow-blue-600/30 transition hover:scale-105"
-                  >
-                    {lang === "ar" ? "الموقع الحي" : "Live Demo"}
-                  </a>
-                  <a
-                    href={project.codeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-full border border-slate-300 px-5 py-2.5 font-medium transition hover:scale-105 hover:border-blue-600 hover:text-blue-600 dark:border-slate-700"
-                  >
-                    {lang === "ar" ? "الكود" : "Code"}
-                  </a>
-                </div>
-              </div>
-            </TiltCard>
-          </motion.div>
+          <TiltCard key={project.name.en} project={project} index={i} />
         ))}
       </div>
     </section>

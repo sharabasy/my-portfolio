@@ -1,43 +1,41 @@
 "use client";
+
 import { motion } from "framer-motion";
-import { useApp } from "@/context/AppProvider";
 import { skills } from "@/lib/content";
+import { useApp } from "@/context/AppProvider";
+import SectionHeading from "@/components/SectionHeading";
+
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export default function Skills() {
   const { lang } = useApp();
-  return (
-    <section id="skills" className="mx-auto max-w-6xl px-6 py-24">
-      <motion.h2
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, margin: "-60px" }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="text-center text-4xl font-extrabold"
-      >
-        {lang === "ar" ? "مهاراتي" : "My Skills"}
-      </motion.h2>
 
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: false, margin: "-60px" }}
-        variants={{ visible: { transition: { staggerChildren: 0.05 } } }}
-        className="mt-12 flex flex-wrap justify-center gap-3"
-      >
-        {skills.items.map((skill) => (
+  return (
+    <section
+      id="skills"
+      className="relative mx-auto max-w-[1400px] px-[6vw] py-[110px]"
+    >
+      <SectionHeading
+        word="SKILLS"
+        label={
+          skills.title?.[lang] ?? (lang === "ar" ? "مهاراتي" : "My Skills")
+        }
+      />
+      <div className="mx-auto flex max-w-[1000px] flex-wrap justify-center gap-3.5">
+        {skills.items.map((skill, i) => (
           <motion.span
             key={skill}
-            variants={{
-              hidden: { opacity: 0, y: 24, scale: 0.9 },
-              visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.45, ease: "easeOut" } },
-            }}
-            whileHover={{ scale: 1.1, y: -3 }}
-            className="cursor-default rounded-full border border-slate-300 px-5 py-2.5 font-medium transition-colors hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-lg hover:shadow-blue-600/30 dark:border-slate-700"
+            initial={{ opacity: 0, y: 30, scale: 0.9 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: false, margin: "-40px" }}
+            transition={{ duration: 0.6, delay: i * 0.045, ease: EASE }}
+            whileHover={{ y: -4, scale: 1.05 }}
+            className="cursor-default rounded-full border border-[#60a5fa]/30 bg-white/50 px-7 py-3.5 text-[1.05rem] font-extrabold text-slate-800 backdrop-blur transition-colors duration-300 hover:border-transparent hover:bg-[#2563eb] hover:text-white hover:shadow-[0_16px_36px_-12px_#2563eb] dark:bg-white/[0.045] dark:text-slate-100"
           >
             {skill}
           </motion.span>
         ))}
-      </motion.div>
+      </div>
     </section>
   );
 }

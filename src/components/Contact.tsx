@@ -1,138 +1,193 @@
 "use client";
-import { motion } from "framer-motion";
-import { Mail, MessageCircle, Phone } from "lucide-react";
-import { useApp } from "@/context/AppProvider";
+
+import { useRef } from "react";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
+import { Mail, Phone } from "lucide-react";
 import { contact, profile } from "@/lib/content";
+import { useApp } from "@/context/AppProvider";
+import SectionHeading from "@/components/SectionHeading";
+
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 function GithubIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
-      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.095.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
     </svg>
   );
 }
 
 function LinkedinIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
-      <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.55C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.72C24 .77 23.2 0 22.22 0z" />
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z" />
     </svg>
   );
 }
 
 function XIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
-      <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93zm-1.29 19.5h2.04L6.49 3.24H4.3l13.31 17.41z" />
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z" />
     </svg>
+  );
+}
+
+function WhatsappIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.14-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.22 3.07c.15.2 2.1 3.2 5.1 4.49.71.3 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35ZM12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63Zm0-21.79C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9C23.94 5.34 18.6 0 12.05 0Z" />
+    </svg>
+  );
+}
+
+function ScrubWord({
+  progress,
+  range,
+  children,
+}: {
+  progress: MotionValue<number>;
+  range: [number, number];
+  children: string;
+}) {
+  const opacity = useTransform(progress, range, [0.13, 1]);
+  return (
+    <motion.span style={{ opacity }} className="inline">
+      {children}{" "}
+    </motion.span>
   );
 }
 
 export default function Contact() {
   const { lang } = useApp();
-  const buttons = [
-    ...profile.phones.flatMap((phone) => [
-      {
-        href: `tel:${phone.number}`,
-        icon: <Phone size={18} />,
-        label: `${lang === "ar" ? "اتصال" : "Call"} ${phone.label[lang]}`,
-        style: "bg-blue-600 text-white shadow-blue-600/30",
-      },
-      {
-        href: `https://wa.me/${phone.number.replace("+", "")}`,
-        icon: <MessageCircle size={18} />,
-        label: `${lang === "ar" ? "واتساب" : "WhatsApp"} ${phone.label[lang]}`,
-        style: "bg-green-600 text-white shadow-green-600/30",
-      },
-    ]),
-    {
-      href: `mailto:${profile.email}`,
-      icon: <Mail size={18} />,
-      label: lang === "ar" ? "راسلني" : "Email me",
-      style:
-        "bg-slate-800 text-white shadow-slate-800/30 dark:bg-slate-200 dark:text-slate-900",
-    },
-  ];
-  const socials = [
-    { href: profile.links.github, icon: <GithubIcon />, label: "GitHub" },
-    { href: profile.links.linkedin, icon: <LinkedinIcon />, label: "LinkedIn" },
-    { href: "https://x.com/__sharabasy", icon: <XIcon />, label: "X" },
-  ];
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: textRef,
+    offset: ["start 0.9", "end 0.65"],
+  });
+  const words = contact.text[lang].split(" ");
+
+  const btn =
+    "inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-extrabold transition duration-300 hover:-translate-y-1 hover:scale-[1.03]";
 
   return (
-    <section id="contact" className="mx-auto max-w-4xl px-6 py-24 text-center">
-      <motion.h2
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, margin: "-60px" }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="text-4xl font-extrabold"
+    <section
+      id="contact"
+      className="relative mx-auto max-w-[1400px] px-[6vw] py-[110px]"
+    >
+      <SectionHeading word="LET'S TALK" label={contact.title[lang]} />
+
+      <p
+        ref={textRef}
+        className="mx-auto max-w-[900px] text-center text-[clamp(1.3rem,2.8vw,2rem)] font-bold leading-[1.75] text-slate-900 dark:text-[#eef4ff]"
       >
-        {contact.title[lang]}
-      </motion.h2>
-      <motion.p
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, margin: "-60px" }}
-        transition={{ duration: 0.7, delay: 0.1 }}
-        className="mx-auto mt-4 max-w-xl text-slate-500 dark:text-slate-400"
-      >
-        {contact.text[lang]}
-      </motion.p>
+        {words.map((word, i) => (
+          <ScrubWord
+            key={`${lang}-${i}`}
+            progress={scrollYProgress}
+            range={[i / words.length, (i + 1) / words.length]}
+          >
+            {word}
+          </ScrubWord>
+        ))}
+      </p>
 
       <motion.div
-        initial="hidden"
-        whileInView="visible"
+        initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
+        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         viewport={{ once: false, margin: "-60px" }}
-        variants={{ visible: { transition: { staggerChildren: 0.08 } } }}
-        className="mt-10 flex flex-wrap justify-center gap-3"
+        transition={{ duration: 1, ease: EASE }}
+        className="mt-[54px] flex flex-col items-center gap-7"
       >
-        {buttons.map((button) => (
-          <motion.a
-            key={button.label}
-            href={button.href}
-            target={button.href.startsWith("http") ? "_blank" : undefined}
-            rel="noreferrer"
-            variants={{
-              hidden: { opacity: 0, y: 28, scale: 0.92 },
-              visible: {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                transition: { duration: 0.5, ease: "easeOut" },
-              },
-            }}
-            whileHover={{ scale: 1.07, y: -3 }}
-            whileTap={{ scale: 0.96 }}
-            className={`inline-flex items-center gap-2 rounded-full px-6 py-3 font-medium shadow-lg transition-shadow hover:shadow-2xl ${button.style}`}
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <a
+            href={`mailto:${profile.email}`}
+            className={`${btn} bg-gradient-to-br from-[#2563eb] to-[#60a5fa] text-white shadow-[0_16px_40px_-12px_#2563eb]`}
           >
-            {button.icon}
-            {button.label}
-          </motion.a>
-        ))}
-      </motion.div>
+            <Mail size={18} />
+            {lang === "ar" ? "ابعت إيميل" : "Email me"}
+          </a>
 
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, margin: "-60px" }}
-        transition={{ duration: 0.7, delay: 0.3 }}
-        className="mt-10 flex justify-center gap-4"
-      >
-        {socials.map((social) => (
-          <motion.a
-            key={social.label}
-            href={social.href}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={social.label}
-            whileHover={{ scale: 1.15, rotate: 6, y: -4 }}
-            whileTap={{ scale: 0.92 }}
-            className="flex h-14 w-14 items-center justify-center rounded-full border border-slate-300 transition-colors hover:border-blue-600 hover:bg-blue-600 hover:text-white hover:shadow-lg hover:shadow-blue-600/40 dark:border-slate-700"
-          >
-            {social.icon}
-          </motion.a>
-        ))}
+          {profile.phones.flatMap((phone) => {
+            const digits = phone.number.replace(/[^0-9]/g, "");
+            return [
+              <a
+                key={`call-${digits}`}
+                href={`tel:${phone.number.replace(/\s/g, "")}`}
+                className={`${btn} border border-[#60a5fa]/35 bg-white/50 text-slate-800 backdrop-blur hover:border-[#60a5fa] hover:text-[var(--accent)] dark:bg-white/5 dark:text-slate-100`}
+              >
+                <Phone size={17} />
+                {lang === "ar" ? "اتصل" : "Call"} · {phone.label[lang]}
+              </a>,
+              <a
+                key={`wa-${digits}`}
+                href={`https://wa.me/${digits}`}
+                target="_blank"
+                rel="noreferrer"
+                className={`${btn} bg-[#22c55e] text-white shadow-[0_16px_40px_-12px_#22c55e]`}
+              >
+                <WhatsappIcon />
+                WhatsApp · {phone.label[lang]}
+              </a>,
+            ];
+          })}
+        </div>
+
+        <div className="flex items-center justify-center gap-4">
+          {[
+            {
+              href: profile.links.github,
+              label: "GitHub",
+              icon: <GithubIcon />,
+            },
+            {
+              href: profile.links.linkedin,
+              label: "LinkedIn",
+              icon: <LinkedinIcon />,
+            },
+            { href: "https://x.com/__sharabasy", label: "X", icon: <XIcon /> },
+          ].map((social) => (
+            <a
+              key={social.label}
+              href={social.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={social.label}
+              className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[#60a5fa]/35 bg-white/50 text-slate-800 backdrop-blur transition duration-300 hover:-translate-y-1 hover:rotate-6 hover:border-transparent hover:bg-[#2563eb] hover:text-white hover:shadow-[0_16px_36px_-12px_#2563eb] dark:bg-white/5 dark:text-slate-100"
+            >
+              {social.icon}
+            </a>
+          ))}
+        </div>
       </motion.div>
     </section>
   );

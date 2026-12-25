@@ -46,7 +46,7 @@ export default function SectionHeading({ word, label }: Props) {
       <h2
         aria-label={word}
         dir="ltr"
-        className="flex flex-wrap items-end justify-center text-[clamp(3rem,11.5vw,9.5rem)] font-black uppercase leading-[0.98] tracking-tight"
+        className="flex flex-row flex-wrap items-end justify-center text-[clamp(3rem,11.5vw,9.5rem)] font-black uppercase leading-[0.98] tracking-tight"
         style={{ perspective: 900 }}
       >
         {word.split("").map((char, i) =>
