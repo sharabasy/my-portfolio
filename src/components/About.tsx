@@ -2,21 +2,14 @@
 import { motion } from "framer-motion";
 import { useApp } from "@/context/AppProvider";
 import { about } from "@/lib/content";
+import SectionHeading from "./SectionHeading";
 
 export default function About() {
   const { lang } = useApp();
   const words = about.text[lang].split(" ");
   return (
     <section id="about" className="mx-auto max-w-4xl px-6 py-24 text-center">
-      <motion.h2
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, margin: "-60px" }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="text-4xl font-extrabold"
-      >
-        {about.title[lang]}
-      </motion.h2>
+      <SectionHeading word="ABOUT ME" label={about.title[lang]} />
 
       <motion.p
         initial="hidden"

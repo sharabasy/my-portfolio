@@ -1,31 +1,87 @@
 "use client";
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
+
 import { useEffect } from "react";
+import {
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+
+const GRAIN =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E\")";
 
 export default function Background() {
-  const { scrollYProgress } = useScroll();
-  const y1 = useTransform(scrollYProgress, [0, 1], [0, 400]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [0, -300]);
-  const mx = useMotionValue(-400);
-  const my = useMotionValue(-400);
-  const sx = useSpring(mx, { stiffness: 60, damping: 20 });
-  const sy = useSpring(my, { stiffness: 60, damping: 20 });
+  const { scrollY } = useScroll();
+
+  const glow1X = useTransform(scrollY, (v) => -v * 0.06);
+  const glow1Y = useTransform(scrollY, (v) => v * 0.1);
+  const glow2X = useTransform(scrollY, (v) => v * 0.05);
+  const glow2Y = useTransform(scrollY, (v) => -v * 0.07);
+
+  const mouseX = useMotionValue(-400);
+  const mouseY = useMotionValue(-400);
+  const glowX = useSpring(mouseX, { stiffness: 60, damping: 20, mass: 0.8 });
+  const glowY = useSpring(mouseY, { stiffness: 60, damping: 20, mass: 0.8 });
 
   useEffect(() => {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     const move = (e: MouseEvent) => {
-      mx.set(e.clientX - 250);
-      my.set(e.clientY - 250);
+      mouseX.set(e.clientX);
+      mouseY.set(e.clientY);
     };
     window.addEventListener("mousemove", move);
     return () => window.removeEventListener("mousemove", move);
-  }, [mx, my]);
+  }, [mouseX, mouseY]);
 
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle,#2563eb22_1px,transparent_1px)] bg-[size:28px_28px]" />
-      <motion.div style={{ y: y1 }} className="absolute -left-40 top-0 h-[500px] w-[500px] rounded-full bg-blue-600/20 blur-3xl" />
-      <motion.div style={{ y: y2 }} className="absolute -right-40 bottom-0 h-[600px] w-[600px] rounded-full bg-blue-400/15 blur-3xl" />
-      <motion.div style={{ x: sx, y: sy }} className="absolute h-[500px] w-[500px] rounded-full bg-blue-500/10 blur-3xl" />
-    </div>
+    <>
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#eef3ff] dark:bg-[#050914]"
+        style={{
+          backgroundImage:
+            "radial-gradient(1100px 700px at 80% -10%, rgba(37,99,235,0.28), transparent 60%), radial-gradient(900px 600px at 0% 40%, rgba(37,99,235,0.16), transparent 60%)",
+        }}
+      >
+        <div
+          className="absolute inset-0 opacity-60 dark:opacity-40"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(96,165,250,0.35) 1px, transparent 1px)",
+            backgroundSize: "34px 34px",
+            maskImage:
+              "radial-gradient(ellipse 90% 70% at 50% 30%, black, transparent 75%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 90% 70% at 50% 30%, black, transparent 75%)",
+          }}
+        />
+
+        <motion.div
+          className="absolute -top-[20vw] end-[-15vw] h-[56vw] w-[56vw] rounded-full bg-[#2563eb]/30 blur-[110px] dark:bg-[#2563eb]/35"
+          style={{ x: glow1X, y: glow1Y }}
+        />
+        <motion.div
+          className="absolute -bottom-[25vw] start-[-18vw] h-[56vw] w-[56vw] rounded-full bg-[#0ea5e9]/20 blur-[110px] dark:bg-[#0ea5e9]/25"
+          style={{ x: glow2X, y: glow2Y }}
+        />
+
+        <motion.div
+          className="absolute left-0 top-0 hidden h-[520px] w-[520px] rounded-full bg-[#60a5fa]/15 blur-[90px] md:block"
+          style={{ x: glowX, y: glowY, marginLeft: -260, marginTop: -260 }}
+        />
+      </div>
+
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-[55] opacity-[0.07]"
+        style={{ backgroundImage: GRAIN }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-[54] bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,10,0.35))] dark:bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,10,0.55))]"
+      />
+    </>
   );
 }
