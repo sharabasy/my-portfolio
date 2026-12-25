@@ -14,6 +14,7 @@ import Experience from "@/components/Experience";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
+import Cursor from "@/components/Cursor";
 
 export default function Home() {
   const { loaded } = useApp();
@@ -49,6 +50,7 @@ export default function Home() {
 
   return (
     <main>
+      <Cursor />
       <Preloader />
       <Background />
       <Navbar />
