@@ -7,6 +7,7 @@ import { useApp } from "@/context/AppProvider";
 export default function Cursor() {
   const { lang } = useApp();
   const [label, setLabel] = useState<string | null>(null);
+  const [grow, setGrow] = useState(false);
   const [visible, setVisible] = useState(false);
   const [pressed, setPressed] = useState(false);
 
@@ -17,19 +18,18 @@ export default function Cursor() {
 
   useEffect(() => {
     if (window.matchMedia("(pointer: coarse)").matches) return;
-
     const move = (e: MouseEvent) => {
       x.set(e.clientX);
       y.set(e.clientY);
       setVisible(true);
       const target = e.target as HTMLElement;
       const tagged = target.closest<HTMLElement>("[data-cursor]");
-      setLabel(tagged ? tagged.dataset.cursor ?? null : null);
+      setLabel(tagged ? (tagged.dataset.cursor ?? null) : null);
+      setGrow(Boolean(target.closest("[data-cursor-grow]")));
     };
     const leave = () => setVisible(false);
     const down = () => setPressed(true);
     const up = () => setPressed(false);
-
     window.addEventListener("mousemove", move);
     document.documentElement.addEventListener("mouseleave", leave);
     window.addEventListener("mousedown", down);
@@ -43,12 +43,13 @@ export default function Cursor() {
   }, [x, y]);
 
   const expanded = label !== null;
+  const size = expanded ? 76 : grow ? 58 : 36;
 
   return (
     <>
       <motion.div
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[100] hidden md:block"
+        className="pointer-events-none fixed left-0 top-0 z-[300] hidden md:block"
         style={{ x, y }}
       >
         <div
@@ -56,27 +57,35 @@ export default function Cursor() {
           style={{ opacity: visible && !expanded ? 1 : 0 }}
         />
       </motion.div>
-
       <motion.div
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[99] hidden md:block"
+        className="pointer-events-none fixed left-0 top-0 z-[299] hidden md:block"
         style={{ x: ringX, y: ringY }}
       >
         <motion.div
+          data-cursor-ring
           animate={{
-            width: expanded ? 76 : 36,
-            height: expanded ? 76 : 36,
+            width: size,
+            height: size,
             scale: pressed ? 0.85 : 1,
             opacity: visible ? 1 : 0,
           }}
           transition={{ type: "spring", stiffness: 320, damping: 26 }}
-          className={`flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border text-[11px] font-bold tracking-wide backdrop-blur-[2px] ${
+          className={`flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border text-[11px] font-bold tracking-wide transition-colors duration-300 ${
             expanded
               ? "border-transparent bg-[var(--accent)] text-white shadow-[0_10px_40px_-10px_var(--accent)]"
-              : "border-[var(--accent)]/60 bg-transparent text-transparent"
+              : grow
+                ? "border-[var(--accent)] bg-[var(--accent)]/10 text-transparent shadow-[0_0_24px_-4px_var(--accent)]"
+                : "border-[var(--accent)]/60 bg-transparent text-transparent"
           }`}
         >
-          {expanded ? (lang === "ar" ? label : label === "عرض" ? "View" : label) : ""}
+          {expanded
+            ? lang === "ar"
+              ? label
+              : label === "عرض"
+                ? "View"
+                : label
+            : ""}
         </motion.div>
       </motion.div>
     </>

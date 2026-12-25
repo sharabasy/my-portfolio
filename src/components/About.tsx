@@ -20,19 +20,52 @@ const STATS = [
   { value: 5, en: "Student competitions", ar: "مسابقات طلابية" },
 ];
 
+function expandBidiWords(text: string): string[] {
+  return text
+    .split(" ")
+    .flatMap((word) => {
+      const m = word.match(/^(و|بـ|لـ|فـ)([A-Za-z].*)$/);
+      return m ? [m[1], m[2]] : [word];
+    })
+    .filter(Boolean);
+}
+
+function BidiWord({ word, rtl = false }: { word: string; rtl?: boolean }) {
+  const m = word.match(
+    /^([A-Za-z0-9](?:[A-Za-z0-9+#/-]|\.(?=[A-Za-z0-9]))*)([.,،؛:!?]*)$/,
+  );
+  if (!m) return <>{word}</>;
+  if (rtl && m[2]) {
+    return (
+      <span dir="rtl">
+        <bdi>{m[1]}</bdi>
+        {m[2]}
+      </span>
+    );
+  }
+  return (
+    <>
+      <bdi>{m[1]}</bdi>
+      {m[2]}
+    </>
+  );
+}
+
 function ScrubWord({
   progress,
   range,
+  rtl,
   children,
 }: {
   progress: MotionValue<number>;
   range: [number, number];
+  rtl?: boolean;
   children: string;
 }) {
   const opacity = useTransform(progress, range, [0.13, 1]);
   return (
     <motion.span style={{ opacity }} className="inline">
-      {children}{" "}
+      <BidiWord word={children} rtl={rtl} />{" "}
     </motion.span>
   );
 }
@@ -55,12 +88,12 @@ function StatCard({ value, label }: { value: number; label: string }) {
   return (
     <div
       ref={ref}
-      className="rounded-[26px] border border-[#60a5fa]/25 bg-white/50 px-6 py-9 text-center backdrop-blur transition duration-300 hover:-translate-y-2 hover:border-[#60a5fa] dark:bg-white/[0.045]"
+      className="rounded-[26px] border border-[#2563eb]/20 bg-white/75 px-4 py-7 text-center shadow-[0_18px_45px_-24px_rgba(30,64,175,0.35)] backdrop-blur transition duration-300 hover:-translate-y-2 hover:border-[#60a5fa] sm:px-6 sm:py-9 dark:border-[#60a5fa]/25 dark:bg-white/[0.045] dark:shadow-none"
     >
-      <div className="bg-gradient-to-b from-slate-900 to-[#2563eb] bg-clip-text text-5xl font-black text-transparent dark:from-white dark:to-[#60a5fa]">
+      <div className="bg-gradient-to-b from-slate-900 to-[#2563eb] bg-clip-text text-4xl sm:text-5xl font-black text-transparent dark:from-white dark:to-[#60a5fa]">
         {display}+
       </div>
-      <p className="mt-2 font-bold text-slate-600 dark:text-[#9db2d8]">
+      <p className="mt-2 text-sm font-bold text-slate-600 sm:text-base dark:text-[#9db2d8]">
         {label}
       </p>
     </div>
@@ -72,26 +105,27 @@ export default function About() {
   const textRef = useRef<HTMLParagraphElement>(null);
   const { scrollYProgress } = useScroll({
     target: textRef,
-    offset: ["start 0.88", "end 0.45"],
+    offset: ["start 0.85", "end 0.35"],
   });
 
-  const words = about.text[lang].split(" ");
+  const words = expandBidiWords(about.text[lang]);
 
   return (
     <section
       id="about"
-      className="relative mx-auto max-w-[1400px] px-[6vw] py-[110px]"
+      className="relative mx-auto max-w-[1400px] scroll-mt-16 px-5 py-20 sm:scroll-mt-20 sm:px-[6vw] sm:py-[110px]"
     >
       <SectionHeading word="ABOUT ME" label={about.title[lang]} />
 
       <p
         ref={textRef}
-        className="mx-auto max-w-[980px] text-center text-[clamp(1.35rem,3vw,2.15rem)] font-bold leading-[1.75] text-slate-900 dark:text-[#eef4ff]"
+        className="mx-auto max-w-[980px] text-center text-[clamp(1.15rem,5.4vw,2.15rem)] sm:text-[clamp(1.35rem,3vw,2.15rem)] font-bold leading-[1.75] text-slate-900 dark:text-[#eef4ff]"
       >
         {words.map((word, i) => (
           <ScrubWord
             key={`${lang}-${i}`}
             progress={scrollYProgress}
+            rtl={lang === "ar"}
             range={[i / words.length, (i + 1) / words.length]}
           >
             {word}
@@ -99,7 +133,7 @@ export default function About() {
         ))}
       </p>
 
-      <div className="mt-[76px] grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-5">
+      <div className="mt-14 grid grid-cols-2 gap-3.5 sm:mt-[76px] sm:gap-5 md:grid-cols-4">
         {STATS.map((stat) => (
           <StatCard key={stat.en} value={stat.value} label={stat[lang]} />
         ))}

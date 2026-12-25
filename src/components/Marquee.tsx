@@ -29,12 +29,12 @@ export default function Marquee() {
     <div
       aria-hidden
       dir="ltr"
-      className="relative -mb-8 mt-2 h-[190px] overflow-hidden"
+      className="relative -mb-6 mt-2 h-[150px] overflow-hidden sm:-mb-8 sm:h-[190px]"
     >
-      <div className="absolute left-[-6%] top-[52px] w-[112%] -rotate-[3.2deg] overflow-hidden bg-gradient-to-r from-[#2563eb] to-[#60a5fa] py-4 text-[1.35rem] font-black text-white shadow-[0_24px_60px_-20px_#2563eb]">
+      <div className="absolute left-[-8%] top-[40px] w-[116%] -rotate-[3.2deg] overflow-hidden bg-gradient-to-r from-[#2563eb] to-[#60a5fa] py-3 text-base font-black text-white shadow-[0_24px_60px_-20px_#2563eb] sm:left-[-6%] sm:top-[52px] sm:w-[112%] sm:py-4 sm:text-[1.35rem]">
         <Track />
       </div>
-      <div className="absolute left-[-6%] top-[78px] w-[112%] rotate-[2.6deg] overflow-hidden border-y-[1.5px] border-[#60a5fa]/55 bg-[#050914]/50 py-4 text-[1.35rem] font-black text-[#60a5fa] backdrop-blur-sm">
+      <div className="absolute left-[-8%] top-[64px] w-[116%] rotate-[2.6deg] overflow-hidden border-y-[1.5px] border-[#2563eb]/40 bg-white/70 py-3 text-base font-black text-[#1d4ed8] backdrop-blur-sm sm:left-[-6%] sm:top-[78px] sm:w-[112%] sm:py-4 sm:text-[1.35rem] dark:border-[#60a5fa]/55 dark:bg-[#050914]/50 dark:text-[#60a5fa]">
         <Track reverse />
       </div>
     </div>

@@ -45,7 +45,7 @@ function TiltCard({ project, index }: { project: Project; index: number }) {
           setHover(false);
           setTilt({ rx: 0, ry: 0, mx: 50, my: 50 });
         }}
-        className="group relative overflow-hidden rounded-[30px] border border-[#60a5fa]/25 bg-white/50 backdrop-blur transition-colors duration-300 hover:border-[#60a5fa] dark:bg-white/[0.045]"
+        className="group relative overflow-hidden rounded-[30px] border border-[#2563eb]/20 bg-white/80 shadow-[0_24px_55px_-28px_rgba(30,64,175,0.4)] backdrop-blur transition-colors duration-300 hover:border-[#60a5fa] dark:border-[#60a5fa]/25 dark:bg-white/[0.045] dark:shadow-none"
         style={{
           transform: `perspective(950px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(${hover ? -5 : 0}px)`,
           transformStyle: "preserve-3d",
@@ -77,8 +77,11 @@ function TiltCard({ project, index }: { project: Project; index: number }) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
         </div>
 
-        <div className="p-[30px]" style={{ transform: "translateZ(34px)" }}>
-          <h3 className="mb-3 text-2xl font-black text-slate-900 dark:text-white">
+        <div
+          className="p-6 sm:p-[30px]"
+          style={{ transform: "translateZ(34px)" }}
+        >
+          <h3 className="mb-3 text-xl font-black sm:text-2xl text-slate-900 dark:text-white">
             {project.name[lang]}
           </h3>
           <p className="leading-[1.8] text-slate-600 dark:text-[#9db2d8]">
@@ -89,7 +92,7 @@ function TiltCard({ project, index }: { project: Project; index: number }) {
             {project.tech.map((tech) => (
               <span
                 key={tech}
-                className="rounded-full bg-[#2563eb]/15 px-3.5 py-1.5 text-[12.5px] font-extrabold text-[var(--accent)]"
+                className="rounded-full bg-[#2563eb]/10 px-3.5 py-1.5 text-[12.5px] font-extrabold text-[#1d4ed8] dark:bg-[#2563eb]/15 dark:text-[var(--accent)]"
               >
                 {tech}
               </span>
@@ -109,7 +112,7 @@ function TiltCard({ project, index }: { project: Project; index: number }) {
               href={project.codeUrl}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-[#60a5fa]/35 px-6 py-3 text-sm font-extrabold text-slate-800 transition duration-300 hover:-translate-y-0.5 hover:border-[#60a5fa] hover:text-[var(--accent)] dark:text-slate-100"
+              className="rounded-full border border-[#2563eb]/30 bg-white/60 px-6 py-3 text-sm font-extrabold text-slate-800 transition duration-300 hover:-translate-y-0.5 hover:border-[#60a5fa] hover:text-[var(--accent)] dark:border-[#60a5fa]/35 dark:bg-transparent dark:text-slate-100"
             >
               GitHub
             </a>
@@ -126,7 +129,7 @@ export default function Projects() {
   return (
     <section
       id="projects"
-      className="relative mx-auto max-w-[1400px] px-[6vw] py-[110px]"
+      className="relative mx-auto max-w-[1400px] scroll-mt-16 px-5 py-20 sm:scroll-mt-20 sm:px-[6vw] sm:py-[110px]"
     >
       <SectionHeading
         word="MY WORK"
@@ -134,7 +137,7 @@ export default function Projects() {
           projects.title?.[lang] ?? (lang === "ar" ? "مشاريعي" : "My Projects")
         }
       />
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(330px,1fr))] gap-[30px]">
+      <div className="grid grid-cols-1 gap-6 sm:gap-[30px] md:grid-cols-2">
         {projects.items.map((project, i) => (
           <TiltCard key={project.name.en} project={project} index={i} />
         ))}

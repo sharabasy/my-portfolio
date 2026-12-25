@@ -37,7 +37,7 @@ const pill: Variants = {
 export default function SectionHeading({ word, label }: Props) {
   return (
     <motion.div
-      className="relative mb-16 text-center"
+      className="relative mb-10 text-center sm:mb-16"
       variants={wrapper}
       initial="hidden"
       whileInView="show"
@@ -46,7 +46,7 @@ export default function SectionHeading({ word, label }: Props) {
       <h2
         aria-label={word}
         dir="ltr"
-        className="flex flex-row flex-wrap items-end justify-center text-[clamp(3rem,11.5vw,9.5rem)] font-black uppercase leading-[0.98] tracking-tight"
+        className="flex flex-row flex-wrap items-end justify-center text-[clamp(2.4rem,11.5vw,9.5rem)] font-black uppercase leading-[0.98] tracking-tight"
         style={{ perspective: 900 }}
       >
         {word.split("").map((char, i) =>
@@ -56,11 +56,11 @@ export default function SectionHeading({ word, label }: Props) {
             <span
               key={i}
               aria-hidden
-              className="inline-block overflow-hidden pb-[0.1em] -mb-[0.1em]"
+              className="inline-block overflow-hidden px-[0.18em] -mx-[0.16em] pb-[0.1em] -mb-[0.1em] drop-shadow-[0_10px_28px_rgba(37,99,235,0.22)] dark:drop-shadow-[0_0_22px_rgba(37,99,235,0.35)]"
             >
               <motion.span
                 variants={letter}
-                className="inline-block bg-gradient-to-b from-slate-900 via-[#2563eb] to-[#60a5fa] bg-clip-text text-transparent dark:from-white dark:via-[#bfdbfe] dark:to-[#1d4ed8] dark:drop-shadow-[0_0_22px_rgba(37,99,235,0.35)]"
+                className="inline-block px-[0.16em] -mx-[0.16em] bg-gradient-to-b from-[#172554] via-[#1d4ed8] to-[#3b82f6] bg-clip-text text-transparent dark:from-white dark:via-[#bfdbfe] dark:to-[#1d4ed8]"
               >
                 {char}
               </motion.span>
@@ -71,7 +71,7 @@ export default function SectionHeading({ word, label }: Props) {
 
       <motion.span
         variants={pill}
-        className="mt-6 inline-block rounded-full border border-[var(--accent)]/50 bg-[var(--accent)]/10 px-5 py-1.5 text-sm font-bold text-[var(--accent)]"
+        className="mt-6 inline-block rounded-full border border-[#2563eb]/35 bg-white/70 px-5 py-1.5 text-sm font-bold text-[#1d4ed8] backdrop-blur dark:border-[var(--accent)]/50 dark:bg-[var(--accent)]/10 dark:text-[var(--accent)]"
       >
         {label}
       </motion.span>

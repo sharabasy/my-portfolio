@@ -13,7 +13,7 @@ export default function Skills() {
   return (
     <section
       id="skills"
-      className="relative mx-auto max-w-[1400px] px-[6vw] py-[110px]"
+      className="relative mx-auto max-w-[1400px] scroll-mt-16 px-5 py-20 sm:scroll-mt-20 sm:px-[6vw] sm:py-[110px]"
     >
       <SectionHeading
         word="SKILLS"
@@ -21,7 +21,7 @@ export default function Skills() {
           skills.title?.[lang] ?? (lang === "ar" ? "مهاراتي" : "My Skills")
         }
       />
-      <div className="mx-auto flex max-w-[1000px] flex-wrap justify-center gap-3.5">
+      <div className="mx-auto flex max-w-[1000px] flex-wrap justify-center gap-2.5 sm:gap-3.5">
         {skills.items.map((skill, i) => (
           <motion.span
             key={skill}
@@ -30,7 +30,8 @@ export default function Skills() {
             viewport={{ once: false, margin: "-40px" }}
             transition={{ duration: 0.6, delay: i * 0.045, ease: EASE }}
             whileHover={{ y: -4, scale: 1.05 }}
-            className="cursor-default rounded-full border border-[#60a5fa]/30 bg-white/50 px-7 py-3.5 text-[1.05rem] font-extrabold text-slate-800 backdrop-blur transition-colors duration-300 hover:border-transparent hover:bg-[#2563eb] hover:text-white hover:shadow-[0_16px_36px_-12px_#2563eb] dark:bg-white/[0.045] dark:text-slate-100"
+            data-cursor-grow
+            className="cursor-default rounded-full border border-[#2563eb]/25 bg-white/75 px-5 py-2.5 text-sm font-extrabold text-slate-800 shadow-[0_12px_30px_-18px_rgba(30,64,175,0.4)] backdrop-blur transition-colors duration-300 hover:border-transparent hover:bg-[#2563eb] hover:text-white hover:shadow-[0_16px_36px_-12px_#2563eb] sm:px-7 sm:py-3.5 sm:text-[1.05rem] dark:border-[#60a5fa]/30 dark:bg-white/[0.045] dark:shadow-none dark:text-slate-100"
           >
             {skill}
           </motion.span>

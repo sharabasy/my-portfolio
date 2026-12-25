@@ -70,19 +70,52 @@ function WhatsappIcon() {
   );
 }
 
+function expandBidiWords(text: string): string[] {
+  return text
+    .split(" ")
+    .flatMap((word) => {
+      const m = word.match(/^(و|بـ|لـ|فـ)([A-Za-z].*)$/);
+      return m ? [m[1], m[2]] : [word];
+    })
+    .filter(Boolean);
+}
+
+function BidiWord({ word, rtl = false }: { word: string; rtl?: boolean }) {
+  const m = word.match(
+    /^([A-Za-z0-9](?:[A-Za-z0-9+#/-]|\.(?=[A-Za-z0-9]))*)([.,،؛:!?]*)$/,
+  );
+  if (!m) return <>{word}</>;
+  if (rtl && m[2]) {
+    return (
+      <span dir="rtl">
+        <bdi>{m[1]}</bdi>
+        {m[2]}
+      </span>
+    );
+  }
+  return (
+    <>
+      <bdi>{m[1]}</bdi>
+      {m[2]}
+    </>
+  );
+}
+
 function ScrubWord({
   progress,
   range,
+  rtl,
   children,
 }: {
   progress: MotionValue<number>;
   range: [number, number];
+  rtl?: boolean;
   children: string;
 }) {
   const opacity = useTransform(progress, range, [0.13, 1]);
   return (
     <motion.span style={{ opacity }} className="inline">
-      {children}{" "}
+      <BidiWord word={children} rtl={rtl} />{" "}
     </motion.span>
   );
 }
@@ -92,28 +125,29 @@ export default function Contact() {
   const textRef = useRef<HTMLParagraphElement>(null);
   const { scrollYProgress } = useScroll({
     target: textRef,
-    offset: ["start 0.9", "end 0.65"],
+    offset: ["start 0.9", "end 0.55"],
   });
-  const words = contact.text[lang].split(" ");
+  const words = expandBidiWords(contact.text[lang]);
 
   const btn =
-    "inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-extrabold transition duration-300 hover:-translate-y-1 hover:scale-[1.03]";
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3 text-sm font-extrabold transition duration-300 hover:-translate-y-1 hover:scale-[1.03] sm:px-7 sm:py-3.5 sm:text-base";
 
   return (
     <section
       id="contact"
-      className="relative mx-auto max-w-[1400px] px-[6vw] py-[110px]"
+      className="relative mx-auto max-w-[1400px] scroll-mt-16 px-5 py-20 sm:scroll-mt-20 sm:px-[6vw] sm:py-[110px]"
     >
       <SectionHeading word="LET'S TALK" label={contact.title[lang]} />
 
       <p
         ref={textRef}
-        className="mx-auto max-w-[900px] text-center text-[clamp(1.3rem,2.8vw,2rem)] font-bold leading-[1.75] text-slate-900 dark:text-[#eef4ff]"
+        className="mx-auto max-w-[900px] text-center text-[clamp(1.15rem,5.2vw,2rem)] sm:text-[clamp(1.3rem,2.8vw,2rem)] font-bold leading-[1.75] text-slate-900 dark:text-[#eef4ff]"
       >
         {words.map((word, i) => (
           <ScrubWord
             key={`${lang}-${i}`}
             progress={scrollYProgress}
+            rtl={lang === "ar"}
             range={[i / words.length, (i + 1) / words.length]}
           >
             {word}
@@ -126,11 +160,12 @@ export default function Contact() {
         whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         viewport={{ once: false, margin: "-60px" }}
         transition={{ duration: 1, ease: EASE }}
-        className="mt-[54px] flex flex-col items-center gap-7"
+        className="mt-12 flex flex-col items-center gap-7 sm:mt-[54px]"
       >
-        <div className="flex flex-wrap items-center justify-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           <a
             href={`mailto:${profile.email}`}
+            data-cursor-grow
             className={`${btn} bg-gradient-to-br from-[#2563eb] to-[#60a5fa] text-white shadow-[0_16px_40px_-12px_#2563eb]`}
           >
             <Mail size={18} />
@@ -143,7 +178,8 @@ export default function Contact() {
               <a
                 key={`call-${digits}`}
                 href={`tel:${phone.number.replace(/\s/g, "")}`}
-                className={`${btn} border border-[#60a5fa]/35 bg-white/50 text-slate-800 backdrop-blur hover:border-[#60a5fa] hover:text-[var(--accent)] dark:bg-white/5 dark:text-slate-100`}
+                data-cursor-grow
+                className={`${btn} border border-[#2563eb]/30 bg-white/75 text-slate-800 backdrop-blur hover:border-[#60a5fa] hover:text-[var(--accent)] dark:border-[#60a5fa]/35 dark:bg-white/5 dark:text-slate-100`}
               >
                 <Phone size={17} />
                 {lang === "ar" ? "اتصل" : "Call"} · {phone.label[lang]}
@@ -153,10 +189,11 @@ export default function Contact() {
                 href={`https://wa.me/${digits}`}
                 target="_blank"
                 rel="noreferrer"
+                data-cursor-grow
                 className={`${btn} bg-[#22c55e] text-white shadow-[0_16px_40px_-12px_#22c55e]`}
               >
                 <WhatsappIcon />
-                WhatsApp · {phone.label[lang]}
+                <bdi>WhatsApp</bdi> · {phone.label[lang]}
               </a>,
             ];
           })}
@@ -174,7 +211,11 @@ export default function Contact() {
               label: "LinkedIn",
               icon: <LinkedinIcon />,
             },
-            { href: "https://x.com/__sharabasy", label: "X", icon: <XIcon /> },
+            {
+              href: "https://x.com/__sharabasy",
+              label: "X",
+              icon: <XIcon />,
+            },
           ].map((social) => (
             <a
               key={social.label}
@@ -182,7 +223,8 @@ export default function Contact() {
               target="_blank"
               rel="noreferrer"
               aria-label={social.label}
-              className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[#60a5fa]/35 bg-white/50 text-slate-800 backdrop-blur transition duration-300 hover:-translate-y-1 hover:rotate-6 hover:border-transparent hover:bg-[#2563eb] hover:text-white hover:shadow-[0_16px_36px_-12px_#2563eb] dark:bg-white/5 dark:text-slate-100"
+              data-cursor-grow
+              className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[#2563eb]/30 bg-white/75 text-slate-800 shadow-[0_12px_30px_-18px_rgba(30,64,175,0.4)] backdrop-blur transition duration-300 hover:-translate-y-1 hover:rotate-6 dark:border-[#60a5fa]/35 dark:bg-white/5 dark:shadow-none hover:border-transparent hover:bg-[#2563eb] hover:text-white hover:shadow-[0_16px_36px_-12px_#2563eb] dark:bg-white/5 dark:text-slate-100"
             >
               {social.icon}
             </a>

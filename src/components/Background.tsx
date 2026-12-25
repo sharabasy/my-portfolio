@@ -39,14 +39,24 @@ export default function Background() {
     <>
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#eef3ff] dark:bg-[#050914]"
-        style={{
-          backgroundImage:
-            "radial-gradient(1100px 700px at 80% -10%, rgba(37,99,235,0.28), transparent 60%), radial-gradient(900px 600px at 0% 40%, rgba(37,99,235,0.16), transparent 60%)",
-        }}
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#f7f9ff] dark:bg-[#050914]"
       >
         <div
-          className="absolute inset-0 opacity-60 dark:opacity-40"
+          className="absolute inset-0 dark:hidden"
+          style={{
+            backgroundImage:
+              "radial-gradient(1100px 700px at 80% -10%, rgba(37,99,235,0.08), transparent 60%), radial-gradient(900px 600px at 0% 40%, rgba(14,165,233,0.07), transparent 60%)",
+          }}
+        />
+        <div
+          className="absolute inset-0 hidden dark:block"
+          style={{
+            backgroundImage:
+              "radial-gradient(1100px 700px at 80% -10%, rgba(37,99,235,0.28), transparent 60%), radial-gradient(900px 600px at 0% 40%, rgba(37,99,235,0.16), transparent 60%)",
+          }}
+        />
+        <div
+          className="absolute inset-0 opacity-30 dark:opacity-40"
           style={{
             backgroundImage:
               "radial-gradient(rgba(96,165,250,0.35) 1px, transparent 1px)",
@@ -59,28 +69,28 @@ export default function Background() {
         />
 
         <motion.div
-          className="absolute -top-[20vw] end-[-15vw] h-[56vw] w-[56vw] rounded-full bg-[#2563eb]/30 blur-[110px] dark:bg-[#2563eb]/35"
+          className="absolute -top-[20vw] end-[-15vw] h-[56vw] w-[56vw] rounded-full bg-[#60a5fa]/14 blur-[110px] dark:bg-[#2563eb]/35"
           style={{ x: glow1X, y: glow1Y }}
         />
         <motion.div
-          className="absolute -bottom-[25vw] start-[-18vw] h-[56vw] w-[56vw] rounded-full bg-[#0ea5e9]/20 blur-[110px] dark:bg-[#0ea5e9]/25"
+          className="absolute -bottom-[25vw] start-[-18vw] h-[56vw] w-[56vw] rounded-full bg-[#7dd3fc]/15 blur-[110px] dark:bg-[#0ea5e9]/25"
           style={{ x: glow2X, y: glow2Y }}
         />
 
         <motion.div
-          className="absolute left-0 top-0 hidden h-[520px] w-[520px] rounded-full bg-[#60a5fa]/15 blur-[90px] md:block"
+          className="absolute left-0 top-0 hidden h-[520px] w-[520px] rounded-full bg-[#60a5fa]/10 blur-[90px] md:block dark:bg-[#60a5fa]/15"
           style={{ x: glowX, y: glowY, marginLeft: -260, marginTop: -260 }}
         />
       </div>
 
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-[55] opacity-[0.07]"
+        className="pointer-events-none fixed inset-0 z-[55] opacity-[0.035] dark:opacity-[0.07]"
         style={{ backgroundImage: GRAIN }}
       />
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-[54] bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,10,0.35))] dark:bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,10,0.55))]"
+        className="pointer-events-none fixed inset-0 z-[54] bg-[radial-gradient(ellipse_at_center,transparent_60%,rgba(30,58,138,0.10))] dark:bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,10,0.55))]"
       />
     </>
   );
