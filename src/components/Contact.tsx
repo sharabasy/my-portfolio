@@ -14,6 +14,7 @@ import SectionHeading from "@/components/SectionHeading";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+/* Brand icons as inline SVG (lucide-react no longer ships brand icons). */
 function GithubIcon() {
   return (
     <svg
@@ -70,6 +71,12 @@ function WhatsappIcon() {
   );
 }
 
+/**
+ * Arabic + Latin tech names: a glued conjunction ("وNext.js", "بـReact")
+ * renders as "Next.jsg". Split the Arabic prefix off as its own word and
+ * bidi-isolate Latin tokens (trailing punctuation stays outside the
+ * isolate so it lands on the correct side in RTL).
+ */
 function expandBidiWords(text: string): string[] {
   return text
     .split(" ")
@@ -85,6 +92,8 @@ function BidiWord({ word, rtl = false }: { word: string; rtl?: boolean }) {
     /^([A-Za-z0-9](?:[A-Za-z0-9+#/-]|\.(?=[A-Za-z0-9]))*)([.,،؛:!?]*)$/,
   );
   if (!m) return <>{word}</>;
+  // In RTL, trailing punctuation belongs on the LEFT of the Latin word;
+  // an rtl wrapper around the isolate puts it there.
   if (rtl && m[2]) {
     return (
       <span dir="rtl">
@@ -120,6 +129,10 @@ function ScrubWord({
   );
 }
 
+/**
+ * Contact: giant LET'S TALK, scroll-scrubbed line, call + WhatsApp
+ * buttons for both numbers, email, and social icon circles.
+ */
 export default function Contact() {
   const { lang } = useApp();
   const textRef = useRef<HTMLParagraphElement>(null);
@@ -130,7 +143,7 @@ export default function Contact() {
   const words = expandBidiWords(contact.text[lang]);
 
   const btn =
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3 text-sm font-extrabold transition duration-300 hover:-translate-y-1 hover:scale-[1.03] sm:px-7 sm:py-3.5 sm:text-base";
+    "inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3.5 text-sm font-extrabold transition duration-300 hover:-translate-y-1 hover:scale-[1.03] sm:w-auto sm:px-7 sm:text-base";
 
   return (
     <section
@@ -162,10 +175,9 @@ export default function Contact() {
         transition={{ duration: 1, ease: EASE }}
         className="mt-12 flex flex-col items-center gap-7 sm:mt-[54px]"
       >
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <div className="flex w-full max-w-[430px] flex-col items-stretch gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-4">
           <a
             href={`mailto:${profile.email}`}
-            data-cursor-grow
             className={`${btn} bg-gradient-to-br from-[#2563eb] to-[#60a5fa] text-white shadow-[0_16px_40px_-12px_#2563eb]`}
           >
             <Mail size={18} />
@@ -178,7 +190,6 @@ export default function Contact() {
               <a
                 key={`call-${digits}`}
                 href={`tel:${phone.number.replace(/\s/g, "")}`}
-                data-cursor-grow
                 className={`${btn} border border-[#2563eb]/30 bg-white/75 text-slate-800 backdrop-blur hover:border-[#60a5fa] hover:text-[var(--accent)] dark:border-[#60a5fa]/35 dark:bg-white/5 dark:text-slate-100`}
               >
                 <Phone size={17} />
@@ -189,7 +200,6 @@ export default function Contact() {
                 href={`https://wa.me/${digits}`}
                 target="_blank"
                 rel="noreferrer"
-                data-cursor-grow
                 className={`${btn} bg-[#22c55e] text-white shadow-[0_16px_40px_-12px_#22c55e]`}
               >
                 <WhatsappIcon />
@@ -211,11 +221,7 @@ export default function Contact() {
               label: "LinkedIn",
               icon: <LinkedinIcon />,
             },
-            {
-              href: "https://x.com/__sharabasy",
-              label: "X",
-              icon: <XIcon />,
-            },
+            { href: "https://x.com/__sharabasy", label: "X", icon: <XIcon /> },
           ].map((social) => (
             <a
               key={social.label}
@@ -223,7 +229,6 @@ export default function Contact() {
               target="_blank"
               rel="noreferrer"
               aria-label={social.label}
-              data-cursor-grow
               className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[#2563eb]/30 bg-white/75 text-slate-800 shadow-[0_12px_30px_-18px_rgba(30,64,175,0.4)] backdrop-blur transition duration-300 hover:-translate-y-1 hover:rotate-6 dark:border-[#60a5fa]/35 dark:bg-white/5 dark:shadow-none hover:border-transparent hover:bg-[#2563eb] hover:text-white hover:shadow-[0_16px_36px_-12px_#2563eb] dark:bg-white/5 dark:text-slate-100"
             >
               {social.icon}
